@@ -1,0 +1,9 @@
+{
+  "notes": [
+    {
+      "category": "architecture",
+      "content": "Local dashboard lives in dashboard/server.py, dashboard/index.html, dashboard/app.js, dashboard/styles.css, with start-dashboard.ps1/.bat wrappers. It uses Python stdlib ThreadingHTTPServer, static assets, and local uv/crewai commands.",
+      "timestamp": "2026-05-19T20:02:49.815Z"
+    }
+  ]
+}

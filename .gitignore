@@ -31,3 +31,10 @@ chromadb-*.lock
 blogs/*
 secrets/*
 UNKNOWN.egg-info/
+_exports/
+.omx/*
+!.omx/crew_studio_state.json
+!.omx/crew_studio_uploads/
+!.omx/crew_studio_uploads/**
+!.omx/project-memory.json
+!.omx/notepad.md

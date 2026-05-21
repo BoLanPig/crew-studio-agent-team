@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111318" />
+    <title>Crew Studio</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+    <script>
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    </script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <div>
+          <strong>Crew Studio</strong>
+          <span>AI创业团队协作平台</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <a href="#inspiration" class="active">灵感中心</a>
+        <a href="#workspace">团队工作台</a>
+        <a href="#workflow">工作流</a>
+        <a href="#runs">运行记录</a>
+        <a href="#settings">Agent 设置</a>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-title">部门</div>
+        <div id="departmentTree" class="department-tree"></div>
+      </div>
+
+      <div class="local-status">
+        <span>本地服务</span>
+        <strong id="localServiceHost">127.0.0.1</strong>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">One-person AI company</p>
+          <h1>CREW - AI创业团队协作平台</h1>
+        </div>
+        <div class="top-actions">
+          <button id="refreshButton" type="button" data-icon="↻" data-tooltip="刷新本地状态">刷新</button>
+          <button id="startRunButton" class="primary" type="button" data-icon="▶" data-tooltip="启动一次协作运行">启动协作运行</button>
+        </div>
+      </header>
+
+      <section id="runStatusStrip" class="run-status-strip" aria-live="polite">
+        <div>
+          <span class="status-pill waiting" id="currentRunState">等待任务</span>
+          <strong id="currentRunTitle">尚未选择运行</strong>
+          <p id="currentRunDetail">启动协作运行后，这里会显示思考、分配、执行、汇总和审查状态。</p>
+          <div id="statusSequence" class="status-sequence"></div>
+        </div>
+        <div class="status-metrics">
+          <span id="currentRunAgent">Agent: -</span>
+          <span id="currentRunTask">Task: -</span>
+          <span id="currentRunTool">协同: -</span>
+          <span id="currentRunTime">Update: -</span>
+          <span id="currentRunProgress">0%</span>
+        </div>
+      </section>
+
+      <section id="inspiration" class="inspiration-layout">
+        <article class="inspiration-panel">
+          <div class="panel-kicker">今日灵感</div>
+          <h2 id="ideaTitle">读取中...</h2>
+          <p id="ideaBody"></p>
+          <div class="idea-controls">
+            <button id="prevIdeaButton" type="button" aria-label="上一条">‹</button>
+            <span id="ideaProgress">0/0</span>
+            <button id="nextIdeaButton" type="button" aria-label="下一条">›</button>
+          </div>
+          <button id="delegateIdeaButton" class="primary wide" type="button">交给产品团队分析</button>
+        </article>
+
+        <article class="coverage-panel">
+          <div class="panel-head">
+            <div>
+              <h2>技能覆盖</h2>
+              <p>运行门禁</p>
+            </div>
+            <strong id="coverageState">...</strong>
+          </div>
+          <div id="coverageGrid" class="metric-grid"></div>
+          <div id="skillChips" class="skill-chips"></div>
+        </article>
+      </section>
+
+      <section id="workspace" class="workspace-grid">
+        <section class="agent-column">
+          <div class="panel-head">
+            <div>
+              <h2>智能体</h2>
+              <p id="agentCount">0 agents</p>
+            </div>
+          </div>
+          <div id="agentActivityGrid" class="agent-activity-grid"></div>
+          <div id="agentList" class="agent-list"></div>
+        </section>
+
+        <section id="conversationDropZone" class="conversation-column">
+          <div class="active-agent" id="activeAgentCard"></div>
+          <div class="conversation-toolbar">
+            <div>
+              <strong>对话</strong>
+              <span id="conversationMeta">读取中</span>
+            </div>
+            <div class="toolbar-actions">
+              <button id="newConversationButton" type="button" data-icon="＋" data-tooltip="创建对话">新对话</button>
+              <button id="deleteConversationButton" type="button" data-icon="×" data-tooltip="删除当前对话">删除</button>
+            </div>
+          </div>
+          <div id="conversationList" class="conversation-list"></div>
+          <div id="chatExecutionStatus" class="chat-execution-status hidden" hidden aria-live="polite">
+            <span id="chatExecutionState" class="status-pill running">执行中</span>
+            <div>
+              <strong id="chatExecutionTitle">等待 Agent 执行</strong>
+              <p id="chatExecutionDetail">状态会在对话执行期间显示，完成后自动收起。</p>
+            </div>
+            <div class="chat-execution-meta">
+              <span id="chatExecutionAgent">Agent: -</span>
+              <span id="chatExecutionTask">Task: -</span>
+            </div>
+          </div>
+          <div id="chatMessages" class="chat-messages"></div>
+          <form id="chatForm" class="chat-form">
+            <textarea id="chatInput" rows="3" placeholder="输入消息..."></textarea>
+            <div class="chat-submit-stack">
+              <button id="attachFileButton" type="button" data-icon="+" data-tooltip="上传任意文件">上传文件</button>
+              <button id="sendChatButton" class="primary" type="submit" data-icon="↵" data-tooltip="发送消息">发送</button>
+            </div>
+            <input id="chatFileInput" type="file" multiple hidden />
+            <div id="pendingAttachments" class="attachment-list pending empty" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <section class="report-column">
+          <div class="panel-head">
+            <div>
+              <h2>协作报告</h2>
+              <p id="artifactMeta">等待运行</p>
+            </div>
+          </div>
+          <article id="reportViewer" class="report-viewer"></article>
+          <button id="copyReportButton" class="copy-report-button" type="button" data-icon="⧉" data-tooltip="复制当前报告">复制报告</button>
+        </section>
+      </section>
+
+      <section id="workflow" class="lower-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Flow 模板</h2>
+              <p>CrewAI Flow + Crew 映射</p>
+            </div>
+          </div>
+          <div id="workflowList" class="workflow-list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>本地命令</h2>
+              <p>CrewAI workspace</p>
+            </div>
+          </div>
+          <div id="actionGrid" class="action-grid"></div>
+        </article>
+      </section>
+
+      <section class="optimization-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>CrewAI 优化面板</h2>
+              <p id="optimizationSummary">读取中</p>
+            </div>
+          </div>
+          <div id="optimizationScorecard" class="optimization-scorecard"></div>
+          <div id="optimizationLanes" class="optimization-lanes"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>推荐命令</h2>
+              <p>一键复制本地 CrewAI 操作</p>
+            </div>
+          </div>
+          <div id="commandList" class="command-list"></div>
+        </article>
+      </section>
+
+      <section class="execution-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>执行阶段</h2>
+              <p>从思考到归档的 agent team 状态机</p>
+            </div>
+          </div>
+          <div id="phaseBoard" class="phase-board"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>复制中心</h2>
+              <p>报告、日志、命令和模型回复均可一键复制</p>
+            </div>
+          </div>
+          <div class="copy-surface-grid">
+            <button type="button" data-copy-surface="report" data-icon="⧉">复制当前报告</button>
+            <button type="button" data-copy-surface="log" data-icon="⌁">复制工作区日志</button>
+            <button type="button" data-copy-surface="conversation" data-icon="☰">复制当前对话</button>
+          </div>
+        </article>
+      </section>
+
+      <section id="runs" class="lower-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>运行记录</h2>
+              <p id="runCount">0 runs</p>
+            </div>
+          </div>
+          <div id="runList" class="run-list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>事件时间线</h2>
+              <p id="eventMeta">选择运行</p>
+            </div>
+          </div>
+          <div id="eventTimeline" class="event-timeline"></div>
+        </article>
+      </section>
+
+      <section id="settings" class="settings-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>模型路由</h2>
+              <p id="modelConfig">读取中</p>
+            </div>
+          </div>
+          <div id="modelOptions" class="model-options"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>工作区状态</h2>
+              <p id="workspacePath">读取中</p>
+            </div>
+            <button id="copyOutputButton" type="button" data-icon="⧉" data-tooltip="复制日志">复制日志</button>
+          </div>
+          <div id="statusGrid" class="status-grid"></div>
+          <div id="outputLog" class="output-log"></div>
+          <pre id="output" class="output" hidden></pre>
+        </article>
+      </section>
+    </main>
+
+    <div id="cursorRing" class="cursor-ring" aria-hidden="true"></div>
+    <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,107 @@
+nodes:
+  - node_id: W001
+    worker_role: coding
+    goal: Add chat upload clearing, drag/drop upload, and transient chat execution status.
+    inputs:
+      - docs/lobster/01-sdd.md
+      - dashboard/index.html
+      - dashboard/app.js
+      - dashboard/styles.css
+    outputs:
+      - dashboard/index.html
+      - dashboard/app.js
+      - dashboard/styles.css
+    dependencies: []
+    allowed_tools:
+      - shell
+      - apply_patch
+      - browser
+    required_skills:
+      - frontend-product-studio
+      - agent-command-center-ui
+    workdir: .
+    write_scope:
+      - dashboard/index.html
+      - dashboard/app.js
+      - dashboard/styles.css
+    acceptance_check:
+      - Chat attachments clear immediately after submit.
+      - Dropped files call the existing upload endpoint.
+      - Chat execution status appears only during active chat work.
+    retry_policy: retry
+    merge_owner: W004
+  - node_id: W002
+    worker_role: test_evidence
+    goal: Add focused contract checks for the frontend interaction wiring.
+    inputs:
+      - dashboard/test_dashboard_contract.py
+    outputs:
+      - dashboard/test_dashboard_contract.py
+    dependencies:
+      - W001
+    allowed_tools:
+      - shell
+      - apply_patch
+    required_skills:
+      - evaluation-benchmark-studio
+      - ultraqa
+    workdir: .
+    write_scope:
+      - dashboard/test_dashboard_contract.py
+    acceptance_check:
+      - Existing dashboard unittest suite passes.
+    retry_policy: retry
+    merge_owner: W004
+  - node_id: W003
+    worker_role: local_review
+    goal: Diagnose Crew Studio runtime errors and OMX workflow availability.
+    inputs:
+      - .omx/ultragoal/goals.json
+      - dashboard/server.py
+      - C:/Users/jklJK/.codex/skills
+    outputs:
+      - docs/lobster/06-integration-notes.md
+    dependencies: []
+    allowed_tools:
+      - shell
+    required_skills:
+      - ultragoal
+      - ultrawork
+      - ultraqa
+      - agentic-execution-command-center
+    workdir: .
+    write_scope:
+      - docs/lobster/06-integration-notes.md
+    acceptance_check:
+      - Report concrete root causes and workarounds.
+    retry_policy: revise
+    merge_owner: W004
+  - node_id: W004
+    worker_role: integrator
+    goal: Integrate implementation, tests, QA evidence, review, and memory rollup.
+    inputs:
+      - dashboard/
+      - docs/lobster/
+    outputs:
+      - docs/lobster/06-integration-notes.md
+      - docs/lobster/07-code-quality-gate.md
+      - docs/lobster/08-verifier-eval.md
+      - docs/lobster/09-memory-rollup.md
+    dependencies:
+      - W001
+      - W002
+      - W003
+    allowed_tools:
+      - shell
+      - browser
+    required_skills:
+      - gstack-qa-delivery
+      - code-review
+      - ai-slop-cleaner
+    workdir: .
+    write_scope:
+      - docs/lobster
+    acceptance_check:
+      - Verification evidence is complete and residual risks are explicit.
+    retry_policy: retry
+    merge_owner: W004
